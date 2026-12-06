@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HB Industry Group | Portail Administrateur & Gestion des Devis</title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/favicon-192x192.png">
+  <link rel="shortcut icon" href="/static/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -888,6 +889,9 @@
     <button class="nav-tab" data-tab="analytics">
       <span>📈</span> Statistiques de Visite
     </button>
+    <button class="nav-tab" data-tab="partners">
+      <span>🤝</span> Partenaires &amp; Logos
+    </button>
     <button class="nav-tab" data-tab="settings">
       <span>⚙️</span> Paramètres & Sécurité
     </button>
@@ -1068,7 +1072,50 @@
       </div>
     </div>
 
-    <!-- TAB 4: SETTINGS -->
+    <!-- TAB 4: PARTNERS MANAGER -->
+    <div id="tab-partners" class="view-tab">
+      <div class="panel-card" style="margin-bottom: 24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div>
+            <h2 class="panel-title" style="margin-bottom:6px;"><span>🤝</span> Visibilité de la Section Partenaires</h2>
+            <p style="font-size:13px; color:var(--text-muted);">
+              Activez ou masquez la grille des logos partenaires sur la page d'accueil. Si aucun partenaire n'est ajouté, elle reste masquée automatiquement.
+            </p>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:12px; cursor:pointer; background:rgba(255,255,255,0.04); border:1px solid var(--border-color); padding:10px 16px; border-radius:8px;">
+            <input type="checkbox" id="toggle-partners-checkbox" style="width:18px; height:18px; accent-color:#38bdf8; cursor:pointer;">
+            <span id="toggle-partners-label" style="font-size:13px; font-weight:700; color:#e2e8f0;">Section Masquée</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 360px 1fr; gap:24px; align-items:start;">
+        <div class="panel-card">
+          <h3 class="panel-title" style="margin-bottom:16px;"><span>➕</span> Ajouter un Logo Partenaire</h3>
+          <form id="add-partner-form">
+            <div class="form-group">
+              <label>Nom du Partenaire / Client</label>
+              <input type="text" id="partner-name" class="form-input" placeholder="ex: Sonatrach, Saidal, CHU Batna..." required>
+            </div>
+            <div class="form-group">
+              <label>Logo (PNG, JPG ou SVG)</label>
+              <input type="file" id="partner-logo-file" class="form-input" accept="image/*" required style="padding:8px;">
+            </div>
+            <div id="partner-msg" style="margin-bottom:12px; font-size:13px; display:none;"></div>
+            <button type="submit" class="btn-action" id="btn-add-partner" style="width:100%;">Enregistrer le Partenaire</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="panel-title" style="margin-bottom:16px;"><span>🏢</span> Partenaires Enregistrés (<span id="partners-count">0</span>)</h3>
+          <div id="partners-list-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:16px;">
+            <div style="color:var(--text-muted); font-size:13px;">Chargement...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SETTINGS -->
     <div id="tab-settings" class="view-tab">
       <div class="panel-card" style="max-width: 600px;">
         <h2 class="panel-title" style="margin-bottom: 20px;"><span>⚙️</span> Sécurité & Identifiants Admin</h2>
@@ -1208,7 +1255,113 @@
       if (expBtn && authToken) {
         expBtn.href = '/api/admin/export?token=' + encodeURIComponent(authToken);
       }
-      await Promise.all([loadStats(), loadLeads()]);
+      await Promise.all([loadStats(), loadLeads(), loadPartners()]);
+    }
+
+    async function loadPartners() {
+      try {
+        const res = await fetch('/api/admin/partners', {
+          headers: { 'Authorization': 'Bearer ' + authToken }
+        });
+        const data = await res.json();
+        if (!data.success) return;
+
+        const cb = document.getElementById('toggle-partners-checkbox');
+        const lbl = document.getElementById('toggle-partners-label');
+        if (cb && lbl) {
+          cb.checked = !!data.show_partners;
+          lbl.textContent = data.show_partners ? 'Section Visible sur le Site' : 'Section Masquée';
+          lbl.style.color = data.show_partners ? '#10b981' : '#94a3b8';
+        }
+
+        const list = data.partners || [];
+        document.getElementById('partners-count').textContent = list.length;
+        const grid = document.getElementById('partners-list-grid');
+        if (list.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); font-size:13px; padding:16px; border:1px dashed var(--border-color); border-radius:8px; text-align:center;">Aucun partenaire ajouté pour le moment.</div>';
+          return;
+        }
+        grid.innerHTML = list.map(p => `
+          <div style="background:#ffffff; border-radius:8px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; position:relative;">
+            <img src="${p.logo_data}" alt="${p.name}" style="max-width:100%; height:64px; object-fit:contain;">
+            <div style="font-size:12px; font-weight:700; color:#0f172a; text-align:center;">${p.name}</div>
+            <button type="button" onclick="deletePartner(${p.id})" style="background:#ef4444; color:#fff; border:none; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer; width:100%;">Supprimer</button>
+          </div>
+        `).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    document.getElementById('toggle-partners-checkbox').addEventListener('change', async function() {
+      const show = this.checked;
+      await fetch('/api/admin/partners', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+        body: JSON.stringify({ action: 'toggle', show_partners: show })
+      });
+      loadPartners();
+    });
+
+    function resizeLogoToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 400, maxH = 200;
+            const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * ratio));
+            canvas.height = Math.max(1, Math.round(img.height * ratio));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('add-partner-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('partner-name').value.trim();
+      const fileInput = document.getElementById('partner-logo-file');
+      const msgEl = document.getElementById('partner-msg');
+      if (!name || !fileInput.files[0]) return;
+      try {
+        const logoData = await resizeLogoToDataUrl(fileInput.files[0]);
+        const res = await fetch('/api/admin/partners', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+          body: JSON.stringify({ action: 'add', name: name, logo_data: logoData })
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.reset();
+          msgEl.textContent = 'Partenaire ajouté avec succès.';
+          msgEl.style.color = '#10b981';
+          msgEl.style.display = 'block';
+          loadPartners();
+        } else {
+          throw new Error(data.error || 'Erreur');
+        }
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.style.color = '#ef4444';
+        msgEl.style.display = 'block';
+      }
+    });
+
+    async function deletePartner(id) {
+      if (!confirm('Supprimer ce partenaire ?')) return;
+      await fetch('/api/admin/partners', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+        body: JSON.stringify({ action: 'delete', id: id })
+      });
+      loadPartners();
     }
 
     // Load Stats

@@ -450,6 +450,71 @@
       text-align: center;
     }
     .site-footer a { color: #38bdf8; }
+
+    /* Swiss Industrial Devis Modal */
+    .devis-overlay {
+      position: fixed; inset: 0; background: rgba(5, 22, 34, 0.72);
+      backdrop-filter: blur(3px); z-index: 9999;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .devis-overlay.open { display: flex; }
+    .devis-modal {
+      background: #ffffff; border: 1px solid #09090b; width: 100%; max-width: 560px;
+      box-shadow: 0 24px 60px rgba(5, 22, 34, 0.35); overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .devis-head {
+      background: #07213a; color: #ffffff; padding: 18px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .devis-head-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; font-weight: 700; }
+    .devis-head-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #94a3b8; display: block; margin-bottom: 2px; }
+    .devis-close {
+      background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #ffffff;
+      width: 32px; height: 32px; cursor: pointer; font-size: 1.1rem; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .devis-close:hover { background: #ffffff; color: #07213a; }
+    .devis-prod-banner {
+      background: #f4f5f7; border-bottom: 1px solid #e4e4e7;
+      padding: 12px 24px; display: flex; align-items: center; gap: 14px;
+    }
+    .devis-prod-banner img {
+      width: 48px; height: 48px; object-fit: contain; background: #ffffff;
+      border: 1px solid #e4e4e7; padding: 4px; flex-shrink: 0;
+    }
+    .devis-prod-sku { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 600; color: #0066cc; }
+    .devis-prod-name { font-size: 0.875rem; font-weight: 700; color: #09090b; line-height: 1.3; }
+    .devis-body { padding: 22px 24px 24px; }
+    .devis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .devis-grid { grid-template-columns: 1fr; } }
+    .devis-field { display: flex; flex-direction: column; gap: 5px; }
+    .devis-field.full { grid-column: 1 / -1; }
+    .devis-field label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+      font-weight: 600; color: #52525b; text-transform: uppercase;
+    }
+    .devis-field input, .devis-field textarea {
+      border: 1px solid #d4d4d8; background: #ffffff; padding: 10px 12px;
+      font-family: inherit; font-size: 0.875rem; color: #09090b; border-radius: 2px;
+      outline: none; width: 100%;
+    }
+    .devis-field input:focus, .devis-field textarea:focus { border-color: #07213a; }
+    .devis-submit {
+      margin-top: 18px; width: 100%; background: #07213a; color: #ffffff;
+      border: none; padding: 14px 20px; font-size: 0.875rem; font-weight: 700;
+      cursor: pointer; border-radius: 2px; display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+    .devis-submit:hover { background: #0b3257; }
+    .devis-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .devis-status {
+      margin-top: 14px; padding: 12px 14px; font-size: 0.85rem; font-weight: 600;
+      border-radius: 2px; display: none;
+    }
+    .devis-status.ok { display: block; background: #ecfdf5; border: 1px solid #10b981; color: #065f46; }
+    .devis-status.err { display: block; background: #fef2f2; border: 1px solid #ef4444; color: #991b1b; }
+
   </style>
 </head>
 <body>
@@ -692,5 +757,143 @@
 
     document.addEventListener('DOMContentLoaded', initProductPage);
   </script>
+
+  <!-- Modal Demande de Devis Constructeur -->
+  <div class="devis-overlay" id="devis-modal" aria-hidden="true">
+    <div class="devis-modal" role="dialog" aria-modal="true" aria-labelledby="devis-modal-title">
+      <div class="devis-head">
+        <div>
+          <span class="devis-head-sub">BUREAU D'ÉTUDES HBIG // CHIFFRAGE DIRECT USINE</span>
+          <div class="devis-head-title" id="devis-modal-title">Demande de Devis Constructeur</div>
+        </div>
+        <button type="button" class="devis-close" id="devis-close-btn" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="devis-prod-banner">
+        <img src="/images/hb-industry/hbig-logo-white.png" alt="Équipement HB Industry">
+        <div>
+          <div class="devis-prod-sku">HBIG</div>
+          <div class="devis-prod-name">Équipement HB Industry</div>
+        </div>
+      </div>
+      <form class="devis-body" id="devis-form">
+        <div class="devis-grid">
+          <div class="devis-field">
+            <label for="dv-name">Nom &amp; Prénom *</label>
+            <input type="text" id="dv-name" required placeholder="ex: Karim Hadj">
+          </div>
+          <div class="devis-field">
+            <label for="dv-phone">Téléphone *</label>
+            <input type="tel" id="dv-phone" required placeholder="0550 00 00 00">
+          </div>
+          <div class="devis-field">
+            <label for="dv-company">Entreprise / Organisme *</label>
+            <input type="text" id="dv-company" required placeholder="ex: Sonatrach, CHU, SPA...">
+          </div>
+          <div class="devis-field">
+            <label for="dv-email">Email (optionnel)</label>
+            <input type="email" id="dv-email" placeholder="contact@entreprise.dz">
+          </div>
+          <div class="devis-field">
+            <label for="dv-qty">Quantité estimée</label>
+            <input type="number" id="dv-qty" min="1" value="1">
+          </div>
+          <div class="devis-field">
+            <label for="dv-wilaya">Wilaya / Ville</label>
+            <input type="text" id="dv-wilaya" placeholder="ex: Alger, Batna, Oran...">
+          </div>
+          <div class="devis-field full">
+            <label for="dv-notes">Précisions (dimensions, couleur RAL, options...)</label>
+            <textarea id="dv-notes" rows="2" placeholder="Ex: Longueur 150 cm, Gris RAL 7032, livraison + pose..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="devis-submit" id="devis-submit-btn">ENVOYER LA DEMANDE DE DEVIS</button>
+        <div class="devis-status" id="devis-status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const overlay = document.getElementById('devis-modal');
+      const closeBtn = document.getElementById('devis-close-btn');
+      const form = document.getElementById('devis-form');
+      const statusBox = document.getElementById('devis-status');
+      const submitBtn = document.getElementById('devis-submit-btn');
+      const productLabel = '[HBIG] Équipement HB Industry';
+
+      function openDevisModal(e) {
+        if (e) e.preventDefault();
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.getElementById('dv-name').focus();
+      }
+      function closeDevisModal() {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+
+      document.querySelectorAll('.js-open-devis').forEach(btn => {
+        btn.addEventListener('click', openDevisModal);
+      });
+      closeBtn.addEventListener('click', closeDevisModal);
+      overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closeDevisModal();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) closeDevisModal();
+      });
+
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        statusBox.className = 'devis-status';
+        statusBox.style.display = 'none';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'ENVOI EN COURS...';
+
+        const qty = (document.getElementById('dv-qty').value || '1').trim();
+        const wilaya = (document.getElementById('dv-wilaya').value || '').trim();
+        const notes = (document.getElementById('dv-notes').value || '').trim();
+
+        let equipStr = productLabel + ' | Qté: ' + qty;
+        if (wilaya) equipStr += ' | Wilaya: ' + wilaya;
+        if (notes) equipStr += ' | Note: ' + notes;
+
+        const payload = {
+          name: document.getElementById('dv-name').value.trim(),
+          phone: document.getElementById('dv-phone').value.trim(),
+          company: document.getElementById('dv-company').value.trim(),
+          email: document.getElementById('dv-email').value.trim(),
+          equipment: equipStr,
+          '00NHn00000ZTeTu': equipStr
+        };
+
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            statusBox.textContent = 'Demande enregistrée (Réf. #' + (data.lead_id || 'OK') + '). Notre équipe technique vous contactera sous 24 à 48h.';
+            statusBox.className = 'devis-status ok';
+            statusBox.style.display = 'block';
+            form.reset();
+            document.getElementById('dv-qty').value = '1';
+          } else {
+            throw new Error(data.error || "Erreur lors de l'envoi.");
+          }
+        } catch (err) {
+          statusBox.textContent = err.message || 'Impossible de joindre le serveur. Contactez-nous au +213 775 55 87 28.';
+          statusBox.className = 'devis-status err';
+          statusBox.style.display = 'block';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'ENVOYER LA DEMANDE DE DEVIS';
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>

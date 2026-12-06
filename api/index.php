@@ -40,6 +40,21 @@ if ($route === 'admin/change-password' || $route === 'admin_change_password.php'
     require __DIR__ . '/admin_change_password.php';
     exit;
 }
+if ($route === 'partners' || $route === 'partners.php') {
+    require __DIR__ . '/partners.php';
+    exit;
+}
+if ($route === 'admin/partners') {
+    $_GET['admin'] = '1';
+    require __DIR__ . '/partners.php';
+    exit;
+}
+if (preg_match('#^admin/partners/(\d+)#', $route, $m)) {
+    $_GET['admin'] = '1';
+    $_GET['id'] = $m[1];
+    require __DIR__ . '/partners.php';
+    exit;
+}
 
 if (preg_match('#^admin/leads/(\d+)/status#', $route, $m)) {
     $_GET['id'] = $m[1];

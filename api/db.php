@@ -76,7 +76,19 @@ function init_db($pdo) {
             username TEXT NOT NULL,
             expires_at DATETIME NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS partners (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            logo_data TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS site_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
     ");
+
+    $pdo->exec("INSERT OR IGNORE INTO site_settings (key, value) VALUES ('show_partners', '0')");
 
     $stmt = $pdo->prepare("SELECT * FROM admin_users WHERE username = ?");
     $stmt->execute(['admin']);

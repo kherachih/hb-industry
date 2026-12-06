@@ -69,6 +69,21 @@ def init_db():
             value TEXT
         )
     ''')
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS partners (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            logo_data TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS site_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        )
+    ''')
+    c.execute("INSERT OR IGNORE INTO site_settings (key, value) VALUES ('show_partners', '0')")
     
     # Ensure admin user exists (default: admin / hbig2026 or admin / admin)
     c.execute('SELECT * FROM admin_users WHERE username = ?', ('admin',))
@@ -415,6 +430,72 @@ def api_admin_change_pw():
     conn.close()
 
     return jsonify({'success': True, 'message': 'Mot de passe modifié avec succès'})
+
+@app.route('/api/partners', methods=['GET'])
+def api_public_partners():
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT value FROM site_settings WHERE key = 'show_partners'")
+    row = c.fetchone()
+    show = (row is not None and row['value'] == '1')
+    c.execute("SELECT id, name, logo_data FROM partners ORDER BY id ASC")
+    partners = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return jsonify({'success': True, 'show_partners': show, 'partners': partners})
+
+@app.route('/api/admin/partners', methods=['GET', 'POST'])
+def api_admin_partners():
+    user = authenticate_request()
+    if not user:
+        return jsonify({'success': False, 'error': 'Non autorisé'}), 401
+    conn = get_db()
+    c = conn.cursor()
+    if request.method == 'GET':
+        c.execute("SELECT value FROM site_settings WHERE key = 'show_partners'")
+        row = c.fetchone()
+        show = (row is not None and row['value'] == '1')
+        c.execute("SELECT id, name, logo_data, created_at FROM partners ORDER BY id ASC")
+        partners = [dict(r) for r in c.fetchall()]
+        conn.close()
+        return jsonify({'success': True, 'show_partners': show, 'partners': partners})
+
+    data = request.get_json(force=True, silent=True) or {}
+    action = data.get('action', 'add')
+    if action == 'toggle':
+        val = '1' if data.get('show_partners') else '0'
+        c.execute("INSERT OR REPLACE INTO site_settings (key, value) VALUES ('show_partners', ?)", (val,))
+        conn.commit()
+        conn.close()
+        return jsonify({'success': True, 'show_partners': (val == '1')})
+    if action == 'delete':
+        pid = int(data.get('id') or 0)
+        c.execute("DELETE FROM partners WHERE id = ?", (pid,))
+        conn.commit()
+        conn.close()
+        return jsonify({'success': True})
+
+    name = (data.get('name') or '').strip()
+    logo_data = (data.get('logo_data') or '').strip()
+    if not name or not logo_data:
+        conn.close()
+        return jsonify({'success': False, 'error': 'Nom du partenaire et logo requis.'}), 400
+    c.execute("INSERT INTO partners (name, logo_data) VALUES (?, ?)", (name, logo_data))
+    new_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    return jsonify({'success': True, 'partner': {'id': new_id, 'name': name, 'logo_data': logo_data}})
+
+@app.route('/api/admin/partners/<int:pid>', methods=['DELETE'])
+def api_admin_delete_partner(pid):
+    user = authenticate_request()
+    if not user:
+        return jsonify({'success': False, 'error': 'Non autorisé'}), 401
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("DELETE FROM partners WHERE id = ?", (pid,))
+    conn.commit()
+    conn.close()
+    return jsonify({'success': True})
 
 # --- STATIC FILE SERVING ---
 
