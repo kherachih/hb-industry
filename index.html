@@ -229,6 +229,7 @@ select.field option:checked {
 </style>
 <style id="hbig-partners-hide-style">
   section.logo-grid-wrapper { display: none !important; }
+  img.gartner-logo { display: none !important; }
   .hbig-partners-dynamic { background:#ffffff; padding:64px 24px; border-top:1px solid #e4e4e7; border-bottom:1px solid #e4e4e7; font-family:'Plus Jakarta Sans',sans-serif; }
   .hbig-partners-inner { max-width:1360px; margin:0 auto; text-align:center; }
   .hbig-partners-kicker { font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:600; letter-spacing:0.08em; color:#52525b; margin-bottom:10px; }
@@ -1365,6 +1366,35 @@ select.field option:checked {
         el.setAttribute('srcset', '/assets/quote_bg_hbig.jpg 1920w');
       }
     });
+
+    // Footer customization: remove Gartner logo, set HBIG social links (Facebook, Instagram, TikTok) & "Made by Elite Service"
+    document.querySelectorAll('.gartner-logo').forEach(function(el) { el.remove(); });
+    var netList = document.querySelector('.footer .networks-list');
+    if (netList) {
+      netList.innerHTML =
+        '<li class="network-item">' +
+          '<a href="https://www.facebook.com/hbig.dz" rel="noopener noreferrer" target="_blank" class="network-link" title="Facebook HB Industry Group">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>' +
+            '<span class="network-label link-active">Facebook</span>' +
+          '</a>' +
+        '</li>' +
+        '<li class="network-item">' +
+          '<a href="#" onclick="return false;" class="network-link" title="Instagram (bientôt disponible)" style="opacity:0.7;">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>' +
+            '<span class="network-label link-active">Instagram</span>' +
+          '</a>' +
+        '</li>' +
+        '<li class="network-item">' +
+          '<a href="https://www.tiktok.com/@hb.industry.group" rel="noopener noreferrer" target="_blank" class="network-link" title="TikTok HB Industry Group">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>' +
+            '<span class="network-label link-active">TikTok</span>' +
+          '</a>' +
+        '</li>';
+    }
+    var creditsEl = document.querySelector('.footer .credits');
+    if (creditsEl) {
+      creditsEl.innerHTML = '<span style="color: rgba(255,255,255,0.55); font-size: 0.875rem; font-weight: 500; letter-spacing: 0.02em;">Made by Elite Service</span>';
+    }
 
     // Load dynamic partners from admin API
     fetch('/api/partners')
