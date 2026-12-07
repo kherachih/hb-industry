@@ -7,7 +7,7 @@ import secrets
 import csv
 import io
 from datetime import datetime, timedelta
-from flask import Flask, request, jsonify, send_from_directory, Response
+from flask import Flask, request, jsonify, send_from_directory, Response, redirect
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DATA_DIR = os.path.join(BASE_DIR, 'data')
@@ -508,6 +508,13 @@ def serve_admin():
 @app.route('/about/')
 def serve_about():
     return send_from_directory(BASE_DIR, 'about.html')
+
+@app.route('/contact')
+@app.route('/contact/')
+@app.route('/careers')
+@app.route('/careers/')
+def redirect_to_contact():
+    return redirect('/#contact', code=302)
 
 @app.route('/')
 def serve_index():

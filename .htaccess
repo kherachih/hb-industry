@@ -9,6 +9,10 @@
     # Route /about to about.html
     RewriteRule ^about/?$ about.html [L,QSA]
 
+    # Redirect /contact and /careers cleanly to homepage quote section
+    RewriteRule ^contact/?$ /#contact [R=302,NE,L]
+    RewriteRule ^careers/?$ /#contact [R=302,NE,L]
+
     # Route all /api/ requests to api/index.php
     RewriteRule ^api/(.*)$ api/index.php [L,QSA]
 </IfModule>
