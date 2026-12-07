@@ -6,6 +6,9 @@
     # Route /admin to admin.html
     RewriteRule ^admin/?$ admin.html [L,QSA]
 
+    # Route /about to about.html
+    RewriteRule ^about/?$ about.html [L,QSA]
+
     # Route all /api/ requests to api/index.php
     RewriteRule ^api/(.*)$ api/index.php [L,QSA]
 </IfModule>

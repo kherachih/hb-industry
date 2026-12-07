@@ -504,6 +504,11 @@ def api_admin_delete_partner(pid):
 def serve_admin():
     return send_from_directory(BASE_DIR, 'admin.html')
 
+@app.route('/about')
+@app.route('/about/')
+def serve_about():
+    return send_from_directory(BASE_DIR, 'about.html')
+
 @app.route('/')
 def serve_index():
     return send_from_directory(BASE_DIR, 'index.html')
